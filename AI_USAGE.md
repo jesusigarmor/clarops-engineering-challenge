@@ -2,7 +2,7 @@
 
 ## Tools Used
 
-- Claude Code (CLI), model Claude Opus 5.5 effort high
+- Claude Code (CLI), model Claude Opus 5.5 (high effort)
 
 ## What Was Generated or Assisted by AI
 
@@ -16,13 +16,13 @@
 
 The prompts were built on artifacts from my knowledge bank. This is how each one evolved:
 
-|          Artifact          |                                                                                                                                                  How it evolved                                                                                                                                                   |
-|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `problem_understanding`    | Written before any prompt, without AI. Prompt 1 corrected my misreadings (`nextExpectedEvent` is an event name, the IDs are free strings) and settled the open questions. From then on it was the source of the contract for prompts 2, 3 and 5, and of the intended behaviour for the review agents in prompt 6. |
-| `db_design`                | Started as my first draft (trace, event and ledger tables). Prompt 1 found its gaps; the prompt 2 loop turned it into the final design (two tables, UUID keys, lean constraints, no secondary indexes). It was updated again when metadata storage was dropped during prompt 5.                                   |
-| `test_design`              | Created by prompt 4 from the enumeration of tests, then refined in the same loop (no mocks, no parameterized tests, entities as inputs, self-explanatory names). Two Hurl regression tests were added after the prompt 6 review.                                                                                  |
-| `deliverable_requirements` | Written before any prompt from the brief. Used unchanged as the checklist in prompts 1 and 4.                                                                                                                                                                                                                     |
-| `unit_tests`               | Written before any prompt from Clara's testing requirements. Used unchanged in prompt 4 to set the coverage.                                                                                                                                                                                                      |
+|          Artifact          |                                                                                                                                                                          How it evolved                                                                                                                                                                           |
+|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `problem_understanding`    | Written before any prompt, without AI. Prompt 1 flagged my misreadings (`nextExpectedEvent` is an event name, the IDs are free strings), which I accepted during the prompt 2 loop, and helped settle the open questions. From then on it was the source of the contract for prompts 2, 3 and 5, and of the intended behaviour for the review agents in prompt 6. |
+| `db_design`                | Started as my first draft (trace, event and ledger tables). Prompt 1 found its gaps; the prompt 2 loop turned it into the final design (two tables, UUID keys, lean constraints, no secondary indexes). It was updated again when metadata storage was dropped during prompt 5.                                                                                   |
+| `test_design`              | Created by prompt 4 from the enumeration of tests, then refined in the same loop (no mocks, no parameterized tests, entities as inputs, self-explanatory names). Two Hurl regression tests were added after the prompt 6 review.                                                                                                                                  |
+| `deliverable_requirements` | Written before any prompt from the brief. Used unchanged as the checklist in prompts 1 and 4.                                                                                                                                                                                                                                                                     |
+| `unit_tests`               | Written before any prompt from Clara's testing requirements. Used unchanged in prompt 4 to set the coverage.                                                                                                                                                                                                                                                      |
 
 ## Prompts
 
@@ -119,6 +119,9 @@ The prompts were built on artifacts from my knowledge bank. This is how each one
 - A first validation run silently executed nothing; it was caught from the empty output and re-run.
 - The first catch-all error handler turned Spring's 405 / 404 into 500s; fixed.
 - A primitive `boolean finalEvent` broke every request without the field under Jackson 3's defaults; reverted.
+- Moving data-error handling to the controller advice first assumed Spring would raise a `DuplicateKeyException`;
+  a concurrency test showed the JPA path raises a plain `DataIntegrityViolationException` and returned 500, so every
+  integrity violation now maps to `409` "retry".
 - Every DDL constraint, generated class and test was reviewed line by line, and the DDL was validated against a real
   Postgres before use.
 

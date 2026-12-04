@@ -2,7 +2,7 @@
 
 ## Task 1 — Understand the problem
 
-Read the assessment line by line, with no AI involvement, and write an understanding file.
+Read the assessment line by line, with no AI involvement, and write `problem_understanding`.
 
 - Define the constraints of the problem.
 - Understand the whole picture.
@@ -12,16 +12,17 @@ Read the assessment line by line, with no AI involvement, and write an understan
 
 ## Task 2 — Plan the strategy
 
-Using the understanding file, plan how to execute and deliver.
+Using `problem_understanding`, plan how to execute and deliver, and list what must be delivered in
+`deliverable_requirements` and the testing requirements in `unit_tests`.
 
 - Define the next steps at a high level, once the problem is understood and a possible solution is sketched.
 
 ## Task 3 — Database schema
 
-- Write a design schema file with the tables, constraints and indexes, at a high level and without SQL.
+- Write `db_design` with the tables, constraints and indexes, at a high level and without SQL.
 - Make sure the design respects the contract and the proposed requirements.
 - Find gaps in the design in a loop with the agent, always in plan mode, without accepting the first proposal.
-- Have the agent create the DDL script using the design schema file as its reference.
+- Have the agent create the DDL script using `db_design` as its reference.
 
 ## Task 4 — DTO and repository layer
 
@@ -30,15 +31,14 @@ Using the understanding file, plan how to execute and deliver.
 
 ## Task 5 — Tests first (TDD)
 
-- Write a high-level test file listing the specific unit and Hurl tests, the testing constraints and the TDD
-  strategy.
+- Write `test_design`, listing the specific unit and Hurl tests, the testing constraints and the TDD strategy.
 - Write the unit tests, knowing they will all fail.
 - Write the Hurl tests, knowing they will all fail.
 
 ## Task 6 — Service and controller layer
 
-- Build the controllers from the contract defined in the understanding file.
-- Build the services from the API that the TDD tests defined:
+- Build the controllers from the contract defined in `problem_understanding`.
+- Build the services from the API that the TDD tests defined in `test_design`:
   - an event service in charge of receiving events;
   - a trace service that returns and computes the flow status.
 - Handle exceptions in a controller advice that produces the error output.
