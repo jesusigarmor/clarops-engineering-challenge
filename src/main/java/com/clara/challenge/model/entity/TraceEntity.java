@@ -2,6 +2,7 @@ package com.clara.challenge.model.entity;
 
 import com.clara.challenge.model.enums.EventResult;
 import com.clara.challenge.model.enums.TraceStatus;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,16 +10,24 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
+@AllArgsConstructor
 @Entity
 @Table(schema = "clarops_challenge_schema", name = "trace")
 public class TraceEntity {
@@ -55,4 +64,9 @@ public class TraceEntity {
 
   @Column(name = "updated_at", nullable = false)
   private Instant updatedAt;
+
+  @Builder.Default
+  @OneToMany(mappedBy = "trace", cascade = CascadeType.ALL)
+  @OrderBy("receivedAt")
+  private List<TraceEventEntity> events = new ArrayList<>();
 }
