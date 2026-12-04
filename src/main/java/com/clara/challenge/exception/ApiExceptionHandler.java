@@ -2,7 +2,7 @@ package com.clara.challenge.exception;
 
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -27,12 +27,11 @@ public class ApiExceptionHandler {
     return reason(HttpStatus.CONFLICT, ex.getMessage());
   }
 
-  // A unique key (trace_id or event_id) taken by a concurrent request. Spring translates the
-  // database error into DuplicateKeyException; any other integrity error falls through to 500.
-  @ExceptionHandler(DuplicateKeyException.class)
-  public ResponseEntity<String> handleConcurrentWrite(DuplicateKeyException ex) {
-    log.warn("Conflicting concurrent write: {}", ex.getMostSpecificCause().getMessage());
-    return reason(HttpStatus.CONFLICT, "Conflicting concurrent write, retry the event");
+  // Typically a unique key (trace_id or event_id) taken by a concurrent request.
+  @ExceptionHandler(DataIntegrityViolationException.class)
+  public ResponseEntity<String> handleConflictingWrite(DataIntegrityViolationException ex) {
+    log.warn("Conflicting write: {}", ex.getMostSpecificCause().getMessage());
+    return reason(HttpStatus.CONFLICT, "Conflicting write, retry the event");
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
