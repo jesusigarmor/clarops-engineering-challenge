@@ -1,6 +1,5 @@
 package com.clara.challenge.service;
 
-import com.clara.challenge.exception.PersistenceFailureException;
 import com.clara.challenge.exception.TraceNotFoundException;
 import com.clara.challenge.mapper.TraceMapper;
 import com.clara.challenge.model.dto.TraceStatusResponse;
@@ -11,7 +10,6 @@ import com.clara.challenge.model.enums.TraceStatus;
 import com.clara.challenge.repository.TraceRepository;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -22,12 +20,7 @@ public class TraceService {
   private final TraceMapper traceMapper;
 
   public TraceStatusResponse getStatus(String traceId) {
-    TraceEntity trace;
-    try {
-      trace = traceRepository.findByTraceId(traceId);
-    } catch (DataAccessException ex) {
-      throw new PersistenceFailureException("Could not read trace " + traceId, ex);
-    }
+    TraceEntity trace = traceRepository.findByTraceId(traceId);
     if (trace == null) {
       throw new TraceNotFoundException(traceId);
     }
@@ -35,7 +28,7 @@ public class TraceService {
   }
 
   public TraceEntity start(String traceId, TraceEventEntity event, Instant now) {
-    TraceEntity trace = TraceEntity.builder().traceId(traceId).build();
+    TraceEntity trace = TraceEntity.builder().traceId(traceId).createdAt(now).build();
     applyEvent(trace, event, now);
     return trace;
   }
@@ -44,7 +37,10 @@ public class TraceService {
     return switch (effectiveStatus(trace, now)) {
       case COMPLETED -> EventOutcome.REJECTED_TRACE_CLOSED;
       case TTL_EXPIRED_FOR_EVENT -> {
-        trace.setStatus(TraceStatus.TTL_EXPIRED_FOR_EVENT);
+        if (trace.getStatus() != TraceStatus.TTL_EXPIRED_FOR_EVENT) {
+          trace.setStatus(TraceStatus.TTL_EXPIRED_FOR_EVENT);
+          trace.setUpdatedAt(now);
+        }
         yield isExpected(trace, event)
             ? EventOutcome.REJECTED_LATE
             : EventOutcome.REJECTED_TRACE_CLOSED;
@@ -78,6 +74,7 @@ public class TraceService {
     trace.setLastEventName(event.getEventName());
     trace.setLastEventResult(event.getResult());
     trace.setEventsReceived(trace.getEventsReceived() + 1);
+    trace.setUpdatedAt(now);
 
     if (event.isFinalEvent()) {
       trace.setStatus(TraceStatus.COMPLETED);

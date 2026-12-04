@@ -1,28 +1,20 @@
 package com.clara.challenge.exception;
 
-import com.clara.challenge.model.dto.EventResponse;
-import lombok.Getter;
+import com.clara.challenge.model.enums.EventOutcome;
 
-@Getter
 public class EventRejectedException extends RuntimeException {
 
-  private final EventResponse response;
-
-  public EventRejectedException(EventResponse response) {
-    super(message(response));
-    this.response = response;
+  public EventRejectedException(EventOutcome outcome) {
+    super("Event rejected (" + outcome + "): " + reason(outcome));
   }
 
-  private static String message(EventResponse response) {
-    return "Event rejected (" + response.getOutcome() + "): " + reason(response);
-  }
-
-  private static String reason(EventResponse response) {
-    return switch (response.getOutcome()) {
+  private static String reason(EventOutcome outcome) {
+    return switch (outcome) {
       case REJECTED_UNEXPECTED -> "the trace is waiting for a different event";
       case REJECTED_LATE -> "the expected event arrived after its deadline";
       case REJECTED_TRACE_CLOSED -> "the trace no longer accepts events";
-      default -> "the event was not applied to the trace";
+      case APPLIED, DUPLICATE ->
+          throw new IllegalArgumentException(outcome + " is not a rejection");
     };
   }
 }

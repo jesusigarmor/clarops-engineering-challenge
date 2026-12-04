@@ -25,7 +25,7 @@ public class EventController {
       case APPLIED -> ResponseEntity.status(HttpStatus.CREATED).body(response);
       case DUPLICATE -> ResponseEntity.ok(response);
       case REJECTED_UNEXPECTED, REJECTED_LATE, REJECTED_TRACE_CLOSED ->
-          throw new EventRejectedException(response);
+          throw new EventRejectedException(response.getOutcome());
     };
   }
 }
