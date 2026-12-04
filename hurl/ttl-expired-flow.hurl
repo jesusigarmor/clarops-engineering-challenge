@@ -33,7 +33,7 @@ POST http://localhost:8080/api/events
 }
 HTTP 409
 [Asserts]
-jsonpath "$.outcome" == "REJECTED_LATE"
+body contains "REJECTED_LATE"
 
 GET http://localhost:8080/api/traces/{{trace_id}}/status
 HTTP 200

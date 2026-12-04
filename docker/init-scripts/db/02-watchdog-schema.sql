@@ -62,7 +62,6 @@ CREATE
       next_expected_event VARCHAR(100),
       next_event_ttl_seconds INTEGER,
       final_event BOOLEAN NOT NULL DEFAULT FALSE,
-      metadata JSONB,
       outcome VARCHAR(32) NOT NULL,
       CONSTRAINT pk_trace_event PRIMARY KEY(id),
       CONSTRAINT uq_trace_event_event_id UNIQUE(event_id),

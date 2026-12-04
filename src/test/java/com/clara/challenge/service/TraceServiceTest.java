@@ -9,7 +9,7 @@ import com.clara.challenge.model.enums.TraceStatus;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
-class TraceStateStatusServiceTest {
+class TraceServiceTest {
 
   private static final String SAMPLE_TRACE_ID = "trace-1";
   private static final String SAMPLE_FIRST_EVENT = "APPLICATION_RECEIVED";
@@ -22,7 +22,7 @@ class TraceStateStatusServiceTest {
   private static final Instant NOW = Instant.parse("2026-01-01T10:00:00Z");
   private static final Instant DEADLINE = NOW.plusSeconds(60);
 
-  private final TraceStateStatusService traceStateStatusService = new TraceStateStatusService();
+  private final TraceService traceService = new TraceService(null, null);
 
   @Test
   void shouldStartTraceAsStarted_WhenFirstEventHasNoNextEventAndIsNotFinal() {
@@ -30,7 +30,7 @@ class TraceStateStatusServiceTest {
     TraceEventEntity firstEvent = TraceEventEntity.builder().eventName(SAMPLE_FIRST_EVENT).build();
 
     // Act
-    TraceEntity trace = traceStateStatusService.start(SAMPLE_TRACE_ID, firstEvent, NOW);
+    TraceEntity trace = traceService.start(SAMPLE_TRACE_ID, firstEvent, NOW);
 
     // Assert
     assertThat(trace.getTraceId()).isEqualTo(SAMPLE_TRACE_ID);
@@ -50,7 +50,7 @@ class TraceStateStatusServiceTest {
             .build();
 
     // Act
-    TraceEntity trace = traceStateStatusService.start(SAMPLE_TRACE_ID, firstEvent, NOW);
+    TraceEntity trace = traceService.start(SAMPLE_TRACE_ID, firstEvent, NOW);
 
     // Assert
     assertThat(trace.getStatus()).isEqualTo(TraceStatus.WAITING_OTHER_EVENT);
@@ -64,7 +64,7 @@ class TraceStateStatusServiceTest {
         TraceEventEntity.builder().eventName(SAMPLE_FIRST_EVENT).finalEvent(true).build();
 
     // Act
-    TraceEntity trace = traceStateStatusService.start(SAMPLE_TRACE_ID, firstEvent, NOW);
+    TraceEntity trace = traceService.start(SAMPLE_TRACE_ID, firstEvent, NOW);
 
     // Assert
     assertThat(trace.getStatus()).isEqualTo(TraceStatus.COMPLETED);
@@ -82,7 +82,7 @@ class TraceStateStatusServiceTest {
             .build();
 
     // Act
-    TraceEntity trace = traceStateStatusService.start(SAMPLE_TRACE_ID, firstEvent, NOW);
+    TraceEntity trace = traceService.start(SAMPLE_TRACE_ID, firstEvent, NOW);
 
     // Assert
     assertThat(trace.getNextExpectedBefore()).isEqualTo(NOW.plusSeconds(120));
@@ -103,7 +103,7 @@ class TraceStateStatusServiceTest {
         TraceEventEntity.builder().eventName(SAMPLE_NEXT_EVENT).finalEvent(true).build();
 
     // Act
-    EventOutcome outcome = traceStateStatusService.apply(trace, expectedEvent, DEADLINE);
+    EventOutcome outcome = traceService.apply(trace, expectedEvent, DEADLINE);
 
     // Assert
     assertThat(outcome).isEqualTo(EventOutcome.APPLIED);
@@ -124,7 +124,7 @@ class TraceStateStatusServiceTest {
             .build();
 
     // Act
-    TraceStatus status = traceStateStatusService.effectiveStatus(trace, DEADLINE.plusSeconds(1));
+    TraceStatus status = traceService.effectiveStatus(trace, DEADLINE.plusSeconds(1));
 
     // Assert
     assertThat(status).isEqualTo(TraceStatus.TTL_EXPIRED_FOR_EVENT);
@@ -144,7 +144,7 @@ class TraceStateStatusServiceTest {
     TraceEventEntity lateEvent = TraceEventEntity.builder().eventName(SAMPLE_NEXT_EVENT).build();
 
     // Act
-    EventOutcome outcome = traceStateStatusService.apply(trace, lateEvent, DEADLINE.plusSeconds(1));
+    EventOutcome outcome = traceService.apply(trace, lateEvent, DEADLINE.plusSeconds(1));
 
     // Assert
     assertThat(outcome).isEqualTo(EventOutcome.REJECTED_LATE);
@@ -166,8 +166,7 @@ class TraceStateStatusServiceTest {
         TraceEventEntity.builder().eventName(SAMPLE_UNEXPECTED_EVENT).build();
 
     // Act
-    EventOutcome outcome =
-        traceStateStatusService.apply(trace, unexpectedEvent, NOW.plusSeconds(10));
+    EventOutcome outcome = traceService.apply(trace, unexpectedEvent, NOW.plusSeconds(10));
 
     // Assert
     assertThat(outcome).isEqualTo(EventOutcome.REJECTED_UNEXPECTED);
@@ -185,7 +184,7 @@ class TraceStateStatusServiceTest {
         TraceEventEntity.builder().eventName(SAMPLE_UNEXPECTED_EVENT).build();
 
     // Act
-    EventOutcome outcome = traceStateStatusService.apply(trace, anyEvent, NOW.plusSeconds(10));
+    EventOutcome outcome = traceService.apply(trace, anyEvent, NOW.plusSeconds(10));
 
     // Assert
     assertThat(outcome).isEqualTo(EventOutcome.REJECTED_TRACE_CLOSED);

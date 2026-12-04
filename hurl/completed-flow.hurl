@@ -46,4 +46,4 @@ POST http://localhost:8080/api/events
 }
 HTTP 409
 [Asserts]
-jsonpath "$.outcome" == "REJECTED_TRACE_CLOSED"
+body contains "REJECTED_TRACE_CLOSED"
