@@ -1,5 +1,7 @@
-package com.clara.challenge.health;
+package com.clara.challenge.service;
 
+import com.clara.challenge.model.entity.HealthEntity;
+import com.clara.challenge.repository.HealthRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -12,7 +14,7 @@ public class HealthService {
   public String getMessage() {
     return healthRepository.findAll().stream()
         .findFirst()
-        .map(Health::getMessage)
+        .map(HealthEntity::getMessage)
         .orElse("unavailable");
   }
 }

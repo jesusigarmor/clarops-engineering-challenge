@@ -1,4 +1,4 @@
-package com.clara.challenge.health;
+package com.clara.challenge.model.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -11,7 +11,7 @@ import lombok.Getter;
 @Getter
 @Entity
 @Table(schema = "clarops_challenge_schema", name = "health")
-public class Health {
+public class HealthEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
